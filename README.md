@@ -1,6 +1,6 @@
 # Fonado für Android
 
-Native Android-App in Kotlin und Jetpack Compose. Referenz ist der aktuelle lokale Stand von `fonado-ios` vom 16. November 2026. Paketname `ai.fonado.android`, Version `0.1.1 (2)`, Android 9/API 28 oder neuer, Ziel-API 36. Liblinphone 5.5.23 entspricht der iOS-Telefoniebasis.
+Native Android-App in Kotlin und Jetpack Compose. Referenz ist der aktuelle lokale Stand von `fonado-ios` mit Odoo-Adressbuch. Paketname `ai.fonado.android`, Version `0.2.0 (3)`, Android 9/API 28 oder neuer, Ziel-API 36. Liblinphone 5.5.23 entspricht der iOS-Telefoniebasis.
 
 ## Bauen und prüfen
 
@@ -27,6 +27,7 @@ Die Verteilung für den ersten Gerätetest läuft über den internen Google-Play
 - E-Mail-Code und Kennwort, gerätegebundene Anmeldung, Sitzungserneuerung, Firmenauswahl und automatische sichere Cloud-Nebenstelle.
 - Teamadressbuch, Telefoniepräsenz, persönliche Namen, Geräteprofile, Arbeitsmodus/Zeitplan, Erreichbarkeit, Rufteam-Pausen und Weiterleitung.
 - Persönliche Favoritengruppen und Reihenfolge, Offline-Änderungen, verschlüsselte lokale Caches und Revisions-/Konfliktabgleich mit dem vorhandenen Konto.
+- Odoo-Adressbuch mit Suche und Kontaktkarten. Die App zeigt bei eindeutigen Rufnummerntreffern den Odoo-Kontaktnamen auch für bestehende Anrufe.
 - Gemeinsame Anrufhistorie mit Löschfunktion, Gerätekontakte nach Berechtigung, mehrere Rufnummern und Anlage von Kontakten über den Android-Kontakteditor.
 - Liblinphone-Telefonie mit TLS-Zertifikats-/Hostnamenprüfung, verpflichtendem SRTP, ICE/STUN/TURN, Halten, Stummschalten, DTMF, Audioauswahl, direkter und Rückfragevermittlung.
 - Android Telecom, Gesprächsdienst, eingehende Anrufbenachrichtigungen, System-Anrufliste, Headset-Steuerung, Nicht-stören und gefilterte Diagnose mit echten SDK-Audiowerten.

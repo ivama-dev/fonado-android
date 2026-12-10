@@ -163,7 +163,7 @@ fun FonadoApp(state: AppState, onAction: (AppAction) -> Unit, directory: Address
                         else -> tabState.SaveableStateProvider(tab.ifEmpty { "Wählen" }) {
                             when (tab) {
                                 "Favoriten" -> FavoritesScreen(state, onAction, onEdit = { editFavorites = true }, onContact = { selectedContact = it })
-                                "Anrufliste" -> HistoryScreen(state, onAction)
+                                "Anrufliste" -> HistoryScreen(state, onAction, directory as? HistoryAddressBook)
                                 "Kontakte" -> ContactsScreen(state, onAction, onContact = { selectedContact = it }, onMember = { selectedMember = it },
                                     onAddressBook = if (directory != null) ({ navigate("Adressbuch") }) else null)
                                 "Team" -> TeamScreen(state, onAction, onMember = { selectedMember = it })

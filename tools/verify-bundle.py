@@ -120,7 +120,7 @@ def verify_signature(bundle, public_certificate, jdk):
     return ':'.join(f'{value:02X}' for value in hashlib.sha256(actual).digest())
 
 
-def verify_bundle(bundle, public_certificate, jdk, expected_version):
+def verify_bundle(bundle, public_certificate, jdk, expected_version, expected_name):
     libraries, abis = check_archive(bundle)
     fingerprint = verify_signature(bundle, public_certificate, jdk)
     command = bundletool_command(jdk)
@@ -130,8 +130,9 @@ def verify_bundle(bundle, public_certificate, jdk, expected_version):
     package = manifest.get('package')
     target = sdk.get(ANDROID + 'targetSdkVersion') if sdk is not None else None
     version = manifest.get(ANDROID + 'versionCode')
-    if package != 'ai.fonado.android' or target != '36' or version != str(expected_version):
-        raise ValueError('Unexpected package, target SDK or version code in actual bundle')
+    version_name = manifest.get(ANDROID + 'versionName')
+    if (package, target, version, version_name) != ('ai.fonado.android', '36', str(expected_version), expected_name):
+        raise ValueError('Unexpected package, target SDK or version in actual bundle')
     config = json.loads(run([*command, 'dump', 'config', '--bundle=' + str(bundle)]))
     native = config.get('optimizations', {}).get('uncompressNativeLibraries', {})
     if native.get('enabled') is not True or native.get('alignment') != 'PAGE_ALIGNMENT_16K':
@@ -153,10 +154,11 @@ def main():
     parser.add_argument('--certificate', type=Path, default=Path.home() /
         'Documents/.fonado-android-secrets/release-signing/fonado-upload-certificate.pem')
     parser.add_argument('--jdk', type=Path, default=PROJECT / '.toolchain/jdk')
-    parser.add_argument('--version-code', type=int, default=2)
+    parser.add_argument('--version-code', type=int, default=3)
+    parser.add_argument('--version-name', default='0.2.0')
     args = parser.parse_args()
     print(json.dumps(verify_bundle(args.bundle.resolve(), args.certificate.resolve(),
-                                  args.jdk.resolve(), args.version_code), indent=2))
+                                  args.jdk.resolve(), args.version_code, args.version_name), indent=2))
 
 
 if __name__ == '__main__':

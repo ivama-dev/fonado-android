@@ -48,7 +48,8 @@ data class AppState(
     val ownDevices: List<PersonalDevice> = emptyList(), val standaloneDevices: List<PersonalDevice> = emptyList(),
     val schedules: List<WorkSchedule> = emptyList(), val workMode: String = "all", val scheduleId: String? = null,
     val presenceDescription: String = "", val presenceValidUntil: Long? = null, val doNotDisturb: Boolean = false,
-    val backgroundCallsReady: Boolean = false, val pendingDialNumber: String? = null, val dialRequestId: Long = 0
+    val backgroundCallsReady: Boolean = false, val pendingDialNumber: String? = null, val dialRequestId: Long = 0,
+    val historyDirectoryGeneration: Long = 0
 ) {
     val currentMembership: Membership? get() = memberships.firstOrNull { it.id == selectedTenantId }
 }

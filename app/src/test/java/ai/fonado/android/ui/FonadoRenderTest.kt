@@ -144,6 +144,41 @@ class FonadoRenderTest {
         compose.onNodeWithText("Adressbuch").assertDoesNotExist()
     }
 
+    @Test fun historyShowsDirectoryNameAndKeepsOriginalDialNumber() {
+        val actions = mutableListOf<AppAction>()
+        val requests = mutableListOf<Pair<HistoryAddressBookScope, String>>()
+        val flags = AddressBookStatus(enabled = true, configured = true, resolveIncoming = true)
+        val number = "0043 676-1234567"
+        val name = "Anita Beispiel"
+        val initial = fixture()
+        val state = initial.copy(
+            memberships = listOf(initial.memberships.single().copy(addressBook = flags)),
+            history = listOf(HistoryEntry("history-1", number, number, "outgoing", 1_795_000_000_000L))
+        )
+        val directory = object : AddressBookDirectory, HistoryAddressBook {
+            override suspend fun addressBookStatus(userId: String, tenantId: String) = flags
+
+            override suspend fun searchAddressBook(userId: String, tenantId: String, query: String): AddressBookResult =
+                error("History should use exact phone lookup")
+
+            override suspend fun lookupHistoryAddressBook(scope: HistoryAddressBookScope, number: String): String? {
+                requests += scope to number
+                return name
+            }
+        }
+        compose.setContent { FonadoApp(state, actions::add, directory) }
+        compose.onNodeWithContentDescription("Anrufliste").performClick()
+        val row = compose.onNode(hasText(name) and hasClickAction())
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText(name) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        row.assertIsDisplayed().performClick()
+        assertEquals(AppAction.Dial(number, number), actions.filterIsInstance<AppAction.Dial>().single())
+
+        compose.onNodeWithContentDescription("Details zu $name").performClick()
+        compose.onNodeWithText("Ausgehender Anruf").assertExists()
+        compose.onNode(hasText(name) and !hasClickAction()).assertIsDisplayed()
+        assertEquals(listOf(HistoryAddressBookScope("test-user", "test-tenant", 0L) to "+436761234567"), requests)
+    }
+
     @Test
     // Robolectric issue8460: platform-width dialogs with TextField oscillate at widths>320dp.
     // Keep this real dialog test at the supported320dp width; other screen tests remain360dp.

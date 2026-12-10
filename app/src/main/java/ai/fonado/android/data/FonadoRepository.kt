@@ -31,7 +31,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /** Account and cloud APIs shared with iOS. No endpoint receives the complete device address book. */
-class FonadoRepository(context: Context) : AddressBookDirectory {
+class FonadoRepository(context: Context) : AddressBookDirectory, HistoryAddressBook {
     private val app = context.applicationContext
     private val secure = SecureStore(app)
     private val preferences = app.getSharedPreferences("fonado.preferences", Context.MODE_PRIVATE)
@@ -374,8 +374,15 @@ class FonadoRepository(context: Context) : AddressBookDirectory {
 
     private fun updateTenantSelection(selected: String?, transform: (AppState) -> AppState) {
         synchronized(identityLock) {
-            if (state.value.selectedTenantId != selected) tenantSelection++
-            mutableState.update(transform)
+            val changed = state.value.selectedTenantId != selected
+            if (changed) {
+                tenantSelection++
+                historyRevision = null
+            }
+            mutableState.update {
+                val updated = transform(it)
+                if (changed) updated.copy(history = emptyList(), historyDirectoryGeneration = tenantSelection) else updated
+            }
         }
     }
 
@@ -412,7 +419,21 @@ class FonadoRepository(context: Context) : AddressBookDirectory {
         response.optJSONObject("contact")?.optString("name")?.takeIf(String::isNotBlank)
     }
 
-    private enum class DirectoryOperation { Status, Search, Lookup }
+    override suspend fun lookupHistoryAddressBook(scope: HistoryAddressBookScope, number: String): String? = withContext(Dispatchers.IO) {
+        val requestScope = addressBookScope(scope.userId, scope.tenantId, DirectoryOperation.HistoryLookup)
+        if (requestScope.selection != scope.selection) throw CancellationException("History session changed")
+        val response = try {
+            request("cloud/addressbook/lookup", json("tenant_id" to scope.tenantId, "number" to number), directoryScope = requestScope)
+        } catch (error: ApiError) {
+            if (error.status == 429) throw HistoryAddressBookRateLimited()
+            throw error
+        }
+        response.optJSONObject("contact")?.let(::parseAddressBookContact)
+            ?.takeIf { it.name.isNotBlank() || it.company.isNotBlank() }
+            ?.cardName
+    }
+
+    private enum class DirectoryOperation { Status, Search, Lookup, HistoryLookup }
 
     private data class AddressBookScope(
         val userId: String, val tenantId: String, val session: Long, val selection: Long, val operation: DirectoryOperation
@@ -567,7 +588,7 @@ class FonadoRepository(context: Context) : AddressBookDirectory {
         require(response.getString("tenant_id") == tenant() && response.nullableString("extension") == state.value.memberships.first { it.id == tenant() }.extension)
         mutableState.update { it.copy(forwarding = Forwarding(response.getString("mode"), response.getString("target"), response.getBoolean("external_available"), response.getInt("revision"))) }
     }
-    private fun applyHistory(response: JSONObject) {
+    private fun applyHistory(response: JSONObject) = synchronized(identityLock) {
         validateTenantResponse(response)
         if (!response.optBoolean("not_modified")) {
             val rows = response.getJSONArray("entries").objects().map { e ->
