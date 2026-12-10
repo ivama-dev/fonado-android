@@ -1,15 +1,8 @@
-# Third-party licensing
+# Drittanbieter
 
-## Planned integration: Liblinphone (Linphone SDK)
+- **Liblinphone SDK 5.5.23**: Belledonne Communications, AGPL-3.0-or-later bzw. separate kommerzielle Lizenz. Artefakte und unveränderte Quellpakete: https://download.linphone.org/releases/android/maven_repository/org/linphone/linphone-sdk-android/5.5.23/ . Das SDK enthält weitere native Fremdkomponenten; die zugehörigen Hinweise und Quellen werden mit der SDK-Distribution bereitgestellt.
+- **Manrope**: SIL Open Font License 1.1. Unveränderte Schriftdateien aus dem vorhandenen Fonado-iOS-Projekt; Lizenz: `app/src/main/assets/licenses/Manrope-OFL.txt`.
+- **AndroidX/Jetpack Compose, Material Icons, Kotlin, Kotlin Coroutines, Gradle, Firebase Android SDK, OkHttp**: jeweilige Projekte und Urheber, überwiegend Apache-2.0. Diese Hinweise ersetzen nicht die Lizenzdateien der verwendeten Distributionen.
+- **Fonado-Markenassets**: aus den vom Nutzer bereitgestellten bzw. im vorhandenen Fonado-iOS-Projekt verwendeten Originalassets. Keine neue Freigabe zur Nutzung der Marke außerhalb dieses Projekts.
 
-Provider: Belledonne Communications and upstream contributors.
-
-Project: https://gitlab.linphone.org/BC/public/linphone-sdk
-
-Licensing information: https://www.linphone.org/en/ and https://www.gnu.org/licenses/agpl-3.0.en.html
-
-The Android app is planned to integrate Liblinphone under its open-source GNU AGPLv3 licensing option. **No specific Android SDK version, transitive dependency inventory, or complete license bundle has yet been verified for this repository.** This document must be updated with exact versions, SPDX identifiers, copyright notices, component licenses, and corresponding-source/build information before any binary distribution.
-
-Do not assume every SDK component or codec is subject to the same license. Preserve the applicable upstream copyright and license notices individually.
-
-The app's own intended project license is `AGPL-3.0-or-later`, as described in [NOTICE.md](NOTICE.md). This does not relicense third-party components.
+Abhängigkeiten und Versionen sind in den Gradle-Dateien festgelegt. Ein öffentlicher Quellcode-Upload oder eine Store-Veröffentlichung wurde mit dieser lokalen Umsetzung nicht vorgenommen.

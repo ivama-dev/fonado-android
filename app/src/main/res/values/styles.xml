@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.Fonado" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:fontFamily">@font/manrope_regular</item>
+        <item name="android:colorAccent">#586F0C</item>
+        <item name="android:windowBackground">#F2F2F2</item>
+    </style>
+</resources>

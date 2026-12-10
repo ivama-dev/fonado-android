@@ -1,0 +1,16 @@
+.gradle/
+.toolchain/
+.idea/
+local.properties
+**/build/
+*.jks
+*.keystore
+*.p12
+*.pfx
+signing.properties
+keystore.properties
+google-services.json
+service-account*.json
+.DS_Store
+docs/firebase-project-consent.jpg
+docs/google-cloud-consent.jpg

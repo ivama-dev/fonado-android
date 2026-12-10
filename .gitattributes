@@ -1,0 +1,6 @@
+* text=auto
+*.bat text eol=crlf whitespace=cr-at-eol
+*.ttf binary
+*.png binary
+*.jar binary
+app/src/main/assets/licenses/* -whitespace
